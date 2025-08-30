@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Truecaller SDK Test</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center h-screen">
+    <div class="text-center p-6 bg-white rounded-lg shadow-lg">
+        <h1 class="text-3xl font-bold mb-6 text-gray-800">Truecaller SDK Test App</h1>
+        <p class="text-gray-600 mb-8">Click the button below to test the Truecaller login flow.</p>
+        <button id="truecaller-login" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 ease-in-out">
+            Login with Truecaller
+        </button>
+    </div>
+
+    <script>
+        document.getElementById('truecaller-login').addEventListener('click', function() {
+            // Generate a unique nonce for each request. Using timestamp is simple for testing.
+            const requestNonce = Date.now().toString(); 
+            
+            // Your application details provided
+            const partnerKey = "AfQsC6e6feff7944144989f229e8f5247d238";
+            const partnerName = "Test-App";
+            const callbackUrl = "https://sec-infra-lab-fwis.vercel.app/callback";
+            const appDomain = "sec-infra-lab-fwis.vercel.app";
+
+            const truecallerUrl = `truecallersdk://truesdk/web_verify?
+                           type=btmsheet
+                           &requestNonce=${requestNonce}
+                           &partnerKey=${partnerKey}
+                           &partnerName=${partnerName}
+                           &lang=en
+                           &privacyUrl=https://${appDomain}/privacy
+                           &termsUrl=https://${appDomain}/terms
+                           &loginPrefix=Sign in to
+                           &loginSuffix=${partnerName}
+                           &ctaPrefix=VERIFY
+                           &ctaColor=#2979FF
+                           &ctaTextColor=#FFFFFF
+                           &btnShape=ROUNDED
+                           &skipOption=Use another method
+                           &ttl=20000`; // Time to live in milliseconds
+
+            // Redirect to the Truecaller SDK URL
+            window.location = truecallerUrl.replace(/\s/g, ''); // Remove whitespace from URL
+
+            setTimeout(function() {
+                // This check runs after a short delay. If the window still has focus,
+                // it means the Truecaller app did not open.
+                if (document.hasFocus()) {
+                    console.log("Truecaller app not present or user cancelled the prompt.");
+                    // In a real app, you might redirect to an alternate verification page
+                    // alert("It seems you don't have the Truecaller app installed or you cancelled the request.");
+                    // window.location = "/alternate-login-page";
+                } else {
+                    console.log("Truecaller app overlay should be visible. Waiting for user action.");
+                }
+            }, 800); // Increased timeout slightly for better reliability
+        });
+    </script>
+</body>
+</html>
