@@ -2,7 +2,8 @@ const express = require('express');
 const path = require('path');
 
 const app = express();
-const port = 3000;
+// Render sets the PORT environment variable.
+const port = process.env.PORT || 3000;
 
 // Set the view engine to ejs
 app.set('view engine', 'ejs');
@@ -15,12 +16,20 @@ app.get('/', (req, res) => {
 
 // Route for the Truecaller callback
 app.get('/callback', (req, res) => {
-  // In a real application, you would receive and process the access token here.
-  // For this test, we will just log the query parameters.
   console.log('Truecaller callback received:', req.query);
   res.send('Callback received! Check the server console for details. You can close this page.');
 });
 
+// Dummy routes for privacy and terms pages as required by the SDK
+app.get('/privacy', (req, res) => {
+    res.send('<h1>Privacy Policy</h1><p>This is a placeholder privacy policy page.</p>');
+});
+
+app.get('/terms', (req, res) => {
+    res.send('<h1>Terms of Service</h1><p>This is a placeholder terms of service page.</p>');
+});
+
+
 app.listen(port, () => {
-  console.log(`Server is running on http://localhost:${port}`);
+  console.log(`Server is running on port ${port}`);
 });
